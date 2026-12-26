@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b14"><title>SENTINEL | Enterprise Security Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="authGate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-card">
+    <div class="auth-brand"><div class="brand-icon">S<span>•</span></div><div><b>SENTINEL</b><small>SECURITY INTELLIGENCE</small></div></div>
+    <div class="eyebrow auth-eyebrow"><span class="pulse"></span> SECURE OPERATOR ACCESS</div>
+    <h1 id="authTitle">Verify your identity</h1>
+    <p class="auth-intro">Access to the SENTINEL security operations dashboard requires email verification.</p>
+    <label for="gateEmail">OPERATOR EMAIL ADDRESS</label>
+    <input id="gateEmail" type="email" placeholder="operator@company.com" autocomplete="email" required>
+    <button id="gateSendOtp" class="auth-primary">Send verification code</button>
+    <div id="otpStep" class="otp-step">
+      <label for="gateCode">SIX-DIGIT VERIFICATION CODE</label>
+      <input id="gateCode" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" autocomplete="one-time-code">
+      <button id="gateVerifyOtp" class="auth-primary">Verify and enter SENTINEL</button>
+      <button id="gateResendOtp" class="auth-resend">Send a new code</button>
+    </div>
+    <div id="gateStatus" class="auth-status" aria-live="polite">Enter your email address to receive a one-time code.</div>
+    <div class="auth-foot"><span>🔒 ENCRYPTED EMAIL DELIVERY</span><span>OTP VALID FOR 5 MINUTES</span></div>
+  </div>
+</div>
+<div id="boot" class="boot"><div class="boot-mark">S<span>•</span></div><div class="boot-name">SENTINEL</div><div class="boot-line"><i></i></div><div class="boot-caption">INITIALIZING DEFENCE GRID</div></div>
+<div class="app-shell">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-icon">S<span>•</span></div><div><b>SENTINEL</b><small>SECURITY INTELLIGENCE</small></div></div>
+  <div class="workspace"><span class="live-dot"></span> GLOBAL OPERATIONS <span class="chev">⌄</span></div>
+  <div class="nav-label">WORKSPACE</div>
+  <a class="nav active" href="#overview"><span>◫</span> Overview</a>
+  <a class="nav" href="#threats"><span>⌁</span> Threat intelligence</a>
+  <a class="nav" href="#telemetry"><span>⌘</span> Live telemetry</a>
+  <a class="nav" href="#alerts"><span>⚑</span> Incident centre <em id="nav-alert-count">0</em></a>
+  <div class="nav-label">SECURITY TOOLS</div>
+  <a class="nav" href="#identity"><span>◎</span> Identity & access</a>
+  <a class="nav" href="#location"><span>⌖</span> Device location</a>
+  <a class="nav" href="#settings"><span>⚙</span> System settings</a>
+  <div class="sidebar-bottom"><div class="shield">◆</div><b>Protected environment</b><small>Telemetry privacy controls enabled</small><div class="side-status"><i></i> SYSTEM OPERATIONAL</div></div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="crumb">SENTINEL <span>/</span> <b>Security overview</b></div><div class="top-actions"><span class="top-live"><i></i> LIVE MONITORING</span><button id="soundToggle" class="icon-btn" title="Toggle sound">♫</button><button class="avatar" title="Security operator">KL</button></div></header>
+<section class="hero" id="overview">
+ <div><div class="eyebrow"><span class="pulse"></span> AUTONOMOUS THREAT MONITORING</div><h1>Security operations<br><span>at a glance.</span></h1><p>Unified visibility across network, web applications and AI inference endpoints.</p></div>
+ <div class="hero-right"><div class="hero-clock" id="clock">--:--:--</div><div class="hero-date" id="date">INITIALIZING</div><div class="status-pill"><i></i> ALL SYSTEMS NOMINAL</div></div>
+</section>
+<section class="metrics">
+ <article class="metric"><div class="metric-head">EVENTS ANALYSED <span>↗</span></div><strong id="events">1,284</strong><small><i class="green">+12.8%</i> vs previous period</small><div class="spark"><i style="height:30%"></i><i style="height:48%"></i><i style="height:40%"></i><i style="height:62%"></i><i style="height:52%"></i><i style="height:78%"></i><i style="height:66%"></i><i style="height:92%"></i><i style="height:73%"></i><i style="height:100%"></i></div></article>
+ <article class="metric"><div class="metric-head">THREATS DETECTED <span>⌁</span></div><strong id="threats-count">07</strong><small><i class="red">Requires attention</i> in current session</small><div class="metric-foot"><span class="mini-bar redbar"></span><span>Threat activity</span></div></article>
+ <article class="metric"><div class="metric-head">MODEL CONFIDENCE <span>◎</span></div><strong id="confidence">97.5<sup>%</sup></strong><small>Report benchmark · not live model validation</small><div class="confidence-track"><i></i></div></article>
+ <article class="metric"><div class="metric-head">GATEWAY LATENCY <span>◷</span></div><strong id="latency">18<sup>ms</sup></strong><small><i class="green">Within target</i> · sub-second objective</small><div class="latency-line">▁ ▂ ▃ ▂ ▄ ▃ ▅ ▄ ▆ ▅ ▇</div></article>
+</section>
+<section class="grid-main">
+ <article class="panel chart-panel" id="threats"><div class="panel-head"><div><div class="eyebrow">NETWORK ACTIVITY</div><h2>Traffic intelligence</h2></div><span class="tag">LAST 60 MIN</span></div><div class="chart-legend"><span><i class="dot blue"></i> Benign traffic</span><span><i class="dot orange"></i> Threat signals</span></div><div class="chart"><div class="y-labels"><span>1.2k</span><span>900</span><span>600</span><span>300</span><span>0</span></div><svg viewBox="0 0 700 210" preserveAspectRatio="none" aria-label="Traffic activity chart"><defs><linearGradient id="fillBlue" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4d9eff" stop-opacity=".26"/><stop offset="1" stop-color="#4d9eff" stop-opacity="0"/></linearGradient></defs><path class="area" d="M0 150 C35 130 45 142 80 110 S130 130 160 92 S205 112 240 82 S290 105 330 65 S380 90 420 72 S470 96 510 50 S560 82 600 42 S660 70 700 25 L700 210 L0 210Z"/><path class="line-blue" d="M0 150 C35 130 45 142 80 110 S130 130 160 92 S205 112 240 82 S290 105 330 65 S380 90 420 72 S470 96 510 50 S560 82 600 42 S660 70 700 25"/><path class="line-orange" d="M0 185 C45 180 65 190 100 170 S160 185 200 162 S260 180 300 158 S360 175 400 145 S460 168 500 138 S560 166 600 125 S660 155 700 118"/></svg><div class="x-labels"><span>15:00</span><span>15:10</span><span>15:20</span><span>15:30</span><span>15:40</span><span>15:50</span><span>NOW</span></div></div></article>
+ <article class="panel distribution"><div class="panel-head"><div><div class="eyebrow">CLASSIFICATION</div><h2>Threat distribution</h2></div><span class="tag">5 CLASSES</span></div><div class="donut-wrap"><div class="donut"><div><b id="total-threats">07</b><small>EVENTS</small></div></div></div><div class="dist-list"><div><i class="dot d1"></i> DDoS / Flood <b>32%</b></div><div><i class="dot d2"></i> Web SQLi / XSS <b>26%</b></div><div><i class="dot d3"></i> Port Scan <b>18%</b></div><div><i class="dot d4"></i> LLM API Abuse <b>14%</b></div><div><i class="dot d5"></i> Normal <b>10%</b></div></div></article>
+</section>
+<section class="panel event-panel" id="telemetry"><div class="panel-head"><div><div class="eyebrow">STREAMING TELEMETRY</div><h2>Live event stream</h2></div><div class="panel-tools"><span class="streaming"><i></i> STREAMING</span><button class="text-btn" id="pauseBtn">Pause stream</button></div></div><div class="table-wrap"><table><thead><tr><th>EVENT ID</th><th>CLASSIFICATION</th><th>SOURCE</th><th>CONFIDENCE</th><th>RECOMMENDED ACTION</th><th>TIME</th></tr></thead><tbody id="eventRows"></tbody></table></div></section>
+<section class="lower-grid">
+ <article class="panel" id="alerts"><div class="panel-head"><div><div class="eyebrow">SOC WORKFLOW</div><h2>Incident centre</h2></div><span class="tag redtag">PRIORITY QUEUE</span></div><div id="incidentList" class="incident-list"><div class="incident"><span class="severity high">HIGH</span><div><b>Suspicious gateway activity</b><small>Awaiting telemetry events...</small></div><span class="incident-time">—</span></div></div></article>
+ <article class="panel" id="identity"><div class="panel-head"><div><div class="eyebrow">IDENTITY ASSURANCE</div><h2>Email verification</h2></div><span class="tag">OTP AUTH</span></div><p class="muted">Operator access is controlled by the mandatory email verification screen shown before the dashboard opens.</p><div class="verified-state"><span class="verified-icon">✓</span><div><b>Email verification required</b><small>Complete the one-time code check to unlock this dashboard.</small></div></div><div id="authStatus" class="form-status">No operator identity has been verified in this browser session.</div></article>
+</section>
+<section class="lower-grid">
+ <article class="panel" id="location"><div class="panel-head"><div><div class="eyebrow">DEVICE CONTEXT</div><h2>Location intelligence</h2></div><span class="tag">CONSENT BASED</span></div><p class="muted">Capture this browser device's location only after the operator grants permission. No background tracking.</p><button id="locateBtn" class="secondary-btn">⌖ Share my location</button><div id="locationResult" class="location-result">Location has not been requested.</div></article>
+ <article class="panel" id="settings"><div class="panel-head"><div><div class="eyebrow">CONTROL PLANE</div><h2>System configuration</h2></div><span class="tag">LOCAL SETTINGS</span></div><label class="setting-label">Backend API URL</label><div class="form-row"><input id="apiBase" placeholder="https://YOUR-SENTINEL-BACKEND.onrender.com"><button id="saveApi" class="secondary-btn">Connect</button></div><div class="setting-row"><span>Alert sound effects</span><button class="switch on" id="soundSwitch"><i></i></button></div><div class="setting-row"><span>Demo event stream</span><button class="switch on" id="demoSwitch"><i></i></button></div><div id="connectionStatus" class="form-status">Frontend demonstration mode · API not connected</div></article>
+</section>
+<footer>© 2026 SENTINEL SECURITY INTELLIGENCE <span>DEFENCE IN DEPTH · PRIVACY BY DESIGN</span></footer>
+</main></div>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body></html>

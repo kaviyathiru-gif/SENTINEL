@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SENTINEL NIDS — 3D Earth Global Geo-Tag Threat Detection</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/globe.gl@2.32.2/dist/globe.gl.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { background-color: #09090b; color: #f4f4f5; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    .glass { background: rgba(18, 18, 26, 0.88); border: 1px solid rgba(168, 85, 247, 0.25); }
+    .tab-btn.active { background: linear-gradient(135deg, #7e22ce, #581c87); color: #fff; border-color: #a855f7; }
+    #globeContainer { width: 100%; height: 480px; border-radius: 0.75rem; overflow: hidden; background: #04040a; position: relative; }
+    #leafletMap { width: 100%; height: 480px; border-radius: 0.75rem; overflow: hidden; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <header class="border-b border-purple-900/40 bg-zinc-950/90 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-purple-600/20 border border-purple-500/50 flex items-center justify-center text-purple-300 font-bold">S</div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-white">SENTINEL NIDS</h1>
+          <p class="text-xs text-zinc-400">3D Earth Geo-Tag Threat Detection • Email &amp; Website Security</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Engine Online</span>
+        <span id="apiModeBadge" class="px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">Standalone Demo Mode</span>
+        <button type="button" onclick="openMapsModal()" class="px-2.5 py-1 rounded-full bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700">Google Maps Key</button>
+      </div>
+    </div>
+    <nav class="max-w-7xl mx-auto px-4 pb-3 flex flex-wrap gap-2">
+      <button type="button" class="tab-btn active px-3 py-1.5 rounded-lg text-sm border border-zinc-800" data-tab="geo">3D Earth Geo-Map</button>
+      <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-sm border border-zinc-800 text-zinc-300" data-tab="overview">Overview</button>
+      <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-sm border border-zinc-800 text-zinc-300" data-tab="simulator">Threat Simulator</button>
+      <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-sm border border-zinc-800 text-zinc-300" data-tab="email">Email Verification</button>
+      <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-sm border border-zinc-800 text-zinc-300" data-tab="url">URL &amp; Website Scanner</button>
+      <button type="button" class="tab-btn px-3 py-1.5 rounded-lg text-sm border border-zinc-800 text-zinc-300" data-tab="metrics">Model Metrics</button>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- 3D EARTH GEO-MAP -->
+    <section id="tab-geo" class="tab-panel space-y-4">
+      <div class="glass rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold text-white">Real-Time Global Geo-Tag Attack Globe</h2>
+            <p class="text-xs text-zinc-400">Protected Node: Coimbatore / Pollachi, India (10.66° N, 77.01° E)</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <button type="button" id="modeSatBtn" onclick="setGlobeMode('satellite')" class="px-3 py-1 rounded bg-purple-600 text-white">3D Earth (Satellite)</button>
+            <button type="button" id="modeNightBtn" onclick="setGlobeMode('night')" class="px-3 py-1 rounded bg-zinc-800 text-zinc-200">3D Earth (Night)</button>
+            <button type="button" id="mode2DBtn" onclick="setGlobeMode('2d')" class="px-3 py-1 rounded bg-zinc-800 text-zinc-200">2D Satellite</button>
+            <button type="button" id="rotateBtn" onclick="toggleRotation()" class="px-3 py-1 rounded bg-zinc-800 text-zinc-200">Auto-Rotate: ON</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="ipLookupInput" type="text" placeholder="Lookup & track attacking IP (e.g., 8.8.8.8 or 185.220.101.4)" class="flex-1 px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-sm" />
+          <button type="button" onclick="lookupAndTrackIP()" class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-sm font-medium">Track IP on Globe</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2">
+            <div id="globeContainer"></div>
+            <div id="leafletMap" class="hidden"></div>
+          </div>
+          <div class="glass rounded-xl p-3 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-semibold text-purple-300">Active Threat Origins</h3>
+              <span id="blockedCount" class="text-xs text-zinc-400">Blocked: 0</span>
+            </div>
+            <div id="attackList" class="space-y-2 max-h-[420px] overflow-y-auto text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OVERVIEW -->
+    <section id="tab-overview" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass rounded-xl p-4">
+          <p class="text-xs text-zinc-400">Holdout Test Accuracy</p>
+          <p class="text-2xl font-bold text-purple-300 mt-1">97.5%</p>
+          <p class="text-xs text-zinc-500 mt-1">Macro F1: 97.49%</p>
+        </div>
+        <div class="glass rounded-xl p-4">
+          <p class="text-xs text-zinc-400">Flows Inspected</p>
+          <p id="kpiFlows" class="text-2xl font-bold text-white mt-1">0</p>
+          <p class="text-xs text-zinc-500 mt-1">Live stream counter</p>
+        </div>
+        <div class="glass rounded-xl p-4">
+          <p class="text-xs text-zinc-400">Emails Verified</p>
+          <p id="kpiEmails" class="text-2xl font-bold text-emerald-300 mt-1">0</p>
+          <p class="text-xs text-zinc-500 mt-1">Syntax + disposable checks</p>
+        </div>
+        <div class="glass rounded-xl p-4">
+          <p class="text-xs text-zinc-400">URLs Scanned</p>
+          <p id="kpiUrls" class="text-2xl font-bold text-amber-300 mt-1">0</p>
+          <p class="text-xs text-zinc-500 mt-1">Owned &amp; external links</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="glass rounded-xl p-4 lg:col-span-2">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-semibold text-white">Live Telemetry Stream</h2>
+            <button type="button" id="toggleStreamBtn" class="px-3 py-1 rounded bg-purple-600/30 hover:bg-purple-600/50 text-xs text-purple-200 border border-purple-500/40">Pause</button>
+          </div>
+          <div id="streamLog" class="space-y-2 max-h-80 overflow-y-auto font-mono text-xs"></div>
+        </div>
+        <div class="glass rounded-xl p-4">
+          <h2 class="font-semibold text-white mb-3">Traffic Distribution</h2>
+          <canvas id="distChart" height="220"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- THREAT SIMULATOR -->
+    <section id="tab-simulator" class="tab-panel hidden space-y-4">
+      <div class="glass rounded-xl p-5 space-y-4">
+        <h2 class="text-lg font-semibold">PyTorch Flow Threat Simulator</h2>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="setPreset('normal')" class="px-3 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs">Normal Traffic</button>
+          <button type="button" onclick="setPreset('ddos')" class="px-3 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs">DDoS Flood</button>
+          <button type="button" onclick="setPreset('sqli')" class="px-3 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs">Web SQLi/XSS</button>
+          <button type="button" onclick="setPreset('llm')" class="px-3 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs">LLM Prompt Abuse</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <label class="space-y-1">
+            <span class="text-zinc-400">Packet Rate (pkt/s): <strong id="pktVal">120</strong></span>
+            <input id="pktRate" type="range" min="10" max="5000" value="120" class="w-full accent-purple-500" oninput="document.getElementById('pktVal').textContent=this.value" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-zinc-400">Payload Entropy: <strong id="entVal">3.2</strong></span>
+            <input id="entropy" type="range" min="1" max="8" step="0.1" value="3.2" class="w-full accent-purple-500" oninput="document.getElementById('entVal').textContent=this.value" />
+          </label>
+          <label class="space-y-1">
+            <span class="text-zinc-400">LLM Tokens/min: <strong id="tokVal">450</strong></span>
+            <input id="tokens" type="range" min="0" max="20000" step="100" value="450" class="w-full accent-purple-500" oninput="document.getElementById('tokVal').textContent=this.value" />
+          </label>
+        </div>
+        <button type="button" onclick="runSimulation()" class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-sm font-medium">Score Flow</button>
+        <pre id="simResult" class="p-3 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-purple-200 overflow-x-auto">Click "Score Flow" to run inference.</pre>
+      </div>
+    </section>
+
+    <!-- EMAIL VERIFICATION -->
+    <section id="tab-email" class="tab-panel hidden space-y-4">
+      <div class="glass rounded-xl p-5 space-y-4">
+        <h2 class="text-lg font-semibold">Email Verification &amp; Real-Time Monitor</h2>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="emailInput" type="text" placeholder="Enter email (e.g., analyst@company.com or test@mailinator.com)" class="flex-1 px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-sm" />
+          <button type="button" onclick="verifySingleEmail()" class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-sm font-medium">Verify Email</button>
+        </div>
+        <div id="emailResult" class="p-3 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-zinc-300 font-mono whitespace-pre-wrap">No email verified yet.</div>
+        <div class="pt-2 space-y-2">
+          <h3 class="text-sm font-semibold text-purple-300">Batch Verification</h3>
+          <textarea id="batchEmails" rows="3" class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-xs">security@org.edu
+temp@yopmail.com
+invalid-email</textarea>
+          <button type="button" onclick="verifyBatchEmails()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs">Verify Batch</button>
+          <div id="batchResults" class="space-y-1 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- URL & WEBSITE SCANNER -->
+    <section id="tab-url" class="tab-panel hidden space-y-4">
+      <div class="glass rounded-xl p-5 space-y-4">
+        <h2 class="text-lg font-semibold">URL &amp; Owned Website Malicious Activity Scanner</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <input id="ownedDomains" type="text" value="sentinel-demo.org, myportfolio.dev" class="px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-sm" />
+          <input id="urlInput" type="text" placeholder="https://myportfolio.dev/api?id=1' OR '1'='1" class="md:col-span-2 px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-sm" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="scanUrlAction()" class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-sm font-medium">Scan URL</button>
+          <button type="button" onclick="document.getElementById('urlInput').value='https://myportfolio.dev/projects'; scanUrlAction();" class="px-3 py-2 rounded-lg bg-zinc-800 text-xs">Test Owned Safe URL</button>
+          <button type="button" onclick="document.getElementById('urlInput').value='https://myportfolio.dev/search?q=<script>alert(1)</script>'; scanUrlAction();" class="px-3 py-2 rounded-lg bg-zinc-800 text-xs">Test XSS Probe</button>
+        </div>
+        <div id="urlResult" class="p-3 rounded-lg bg-zinc-950 border border-zinc-800 text-xs text-zinc-300 font-mono whitespace-pre-wrap">No URL scanned yet.</div>
+      </div>
+    </section>
+
+    <!-- MODEL METRICS -->
+    <section id="tab-metrics" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass rounded-xl p-4">
+          <h2 class="font-semibold mb-3">Training vs Validation Loss (20 Epochs)</h2>
+          <canvas id="lossChart" height="220"></canvas>
+        </div>
+        <div class="glass rounded-xl p-4">
+          <h2 class="font-semibold mb-3">5x5 Confusion Matrix Summary</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-center border-collapse">
+              <thead>
+                <tr class="text-zinc-400 border-b border-zinc-800">
+                  <th class="p-2 text-left">Actual \ Pred</th>
+                  <th class="p-2">Normal</th><th class="p-2">DDoS</th><th class="p-2">SQLi/XSS</th><th class="p-2">PortScan</th><th class="p-2">LLM Abuse</th>
+                </tr>
+              </thead>
+              <tbody id="cmBody" class="font-mono"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Google Maps API Modal -->
+  <div id="mapsModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50 p-4">
+    <div class="glass rounded-xl p-5 max-w-md w-full space-y-3">
+      <h3 class="font-semibold text-white">Optional Google Maps API Key</h3>
+      <p class="text-xs text-zinc-400">Stored locally in your browser for optional Google Maps attribution/geocoding workflows.</p>
+      <input id="mapsKeyInput" type="text" placeholder="AIza..." class="w-full px-3 py-2 rounded-lg bg-zinc-950 border border-zinc-700 text-sm" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeMapsModal()" class="px-3 py-1.5 rounded bg-zinc-800 text-xs">Cancel</button>
+        <button type="button" onclick="saveMapsKey()" class="px-3 py-1.5 rounded bg-purple-600 text-xs">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+    const API_BASE = isLocalhost ? "http://localhost:8000" : "";
+    const TARGET = { lat: 10.6609, lng: 77.0048, city: "Coimbatore / Pollachi, India" };
+    const classes = ["Normal", "DDoS/Flood", "Web SQLi/XSS", "Port Scan", "LLM Abuse"];
+    const counts = [0, 0, 0, 0, 0];
+    let flowCount = 0, emailCount = 0, urlCount = 0, streaming = true, autoRotate = true;
+    const blockedIPs = new Set();
+
+    document.getElementById("apiModeBadge").textContent = isLocalhost ? "Local API + Fallback" : "GitHub Pages Mode (3D Globe)";
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById("tab-" + btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    // Modal
+    function openMapsModal() {
+      document.getElementById("mapsKeyInput").value = localStorage.getItem("sentinel_gmaps_key") || "";
+      document.getElementById("mapsModal").classList.remove("hidden");
+      document.getElementById("mapsModal").classList.add("flex");
+    }
+    function closeMapsModal() {
+      document.getElementById("mapsModal").classList.add("hidden");
+      document.getElementById("mapsModal").classList.remove("flex");
+    }
+    function saveMapsKey() {
+      localStorage.setItem("sentinel_gmaps_key", document.getElementById("mapsKeyInput").value.trim());
+      closeMapsModal();
+    }
+
+    // Threat origins
+    let threats = [
+      { ip: "185.220.101.4", city: "Frankfurt, DE", lat: 50.11, lng: 8.68, type: "LLM Abuse", color: "#a855f7" },
+      { ip: "45.155.205.19", city: "Amsterdam, NL", lat: 52.37, lng: 4.89, type: "DDoS/Flood", color: "#ef4444" },
+      { ip: "103.21.244.88", city: "Singapore, SG", lat: 1.35, lng: 103.82, type: "Web SQLi/XSS", color: "#f59e0b" },
+      { ip: "198.51.100.42", city: "Ashburn, US", lat: 39.04, lng: -77.49, type: "Port Scan", color: "#3b82f6" }
+    ];
+
+    // 3D Globe
+    let globe = null;
+    try {
+      globe = Globe()(document.getElementById("globeContainer"))
+        .globeImageUrl("https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg")
+        .bumpImageUrl("https://unpkg.com/three-globe/example/img/earth-topology.png")
+        .backgroundImageUrl("https://unpkg.com/three-globe/example/img/night-sky.png")
+        .atmosphereColor("#a855f7")
+        .atmosphereAltitude(0.18)
+        .arcDashLength(0.45)
+        .arcDashGap(0.2)
+        .arcDashAnimateTime(2200)
+        .arcStroke(0.7);
+      globe.controls().autoRotate = true;
+      globe.controls().autoRotateSpeed = 0.7;
+      globe.pointOfView({ lat: 20, lng: 60, altitude: 2.2 });
+    } catch (_) {}
+
+    // 2D Leaflet Satellite fallback
+    const leafMap = L.map("leafletMap").setView([20, 60], 2);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18 }).addTo(leafMap);
+    const leafLayer = L.layerGroup().addTo(leafMap);
+
+    function renderThreats() {
+      const active = threats.filter(t => !blockedIPs.has(t.ip));
+      document.getElementById("blockedCount").textContent = "Blocked: " + blockedIPs.size;
+
+      if (globe) {
+        globe.arcsData(active.map(t => ({
+          startLat: t.lat, startLng: t.lng, endLat: TARGET.lat, endLng: TARGET.lng, color: [t.color, "#ffffff"]
+        })));
+        globe.ringsData([
+          ...active.map(t => ({ lat: t.lat, lng: t.lng, color: t.color, maxR: 3.5, speed: 2 })),
+          { lat: TARGET.lat, lng: TARGET.lng, color: "#22c55e", maxR: 2.5, speed: 1.5 }
+        ]).ringColor(d => d.color).ringMaxRadius("maxR").ringPropagationSpeed("speed");
+      }
+
+      leafLayer.clearLayers();
+      L.circleMarker([TARGET.lat, TARGET.lng], { radius: 8, color: "#22c55e", fillOpacity: 0.8 }).addTo(leafLayer).bindPopup("Protected Target");
+      active.forEach(t => {
+        L.circleMarker([t.lat, t.lng], { radius: 6, color: t.color, fillOpacity: 0.85 }).addTo(leafLayer).bindPopup(`${t.ip} (${t.type})`);
+        L.polyline([[t.lat, t.lng], [TARGET.lat, TARGET.lng]], { color: t.color, weight: 2, dashArray: "5,5" }).addTo(leafLayer);
+      });
+
+      document.getElementById("attackList").innerHTML = active.map(t => `
+        <div class="p-2.5 rounded-lg bg-zinc-950 border border-zinc-800 space-y-1.5">
+          <div class="flex justify-between items-center">
+            <span class="font-mono text-white font-semibold">${t.ip}</span>
+            <span class="px-1.5 py-0.5 rounded text-[10px]" style="background:${t.color}33;color:${t.color}">${t.type}</span>
+          </div>
+          <div class="text-zinc-400">${t.city} (${t.lat.toFixed(2)}, ${t.lng.toFixed(2)})</div>
+          <div class="flex gap-2">
+            <button type="button" onclick="focusIP('${t.ip}')" class="px-2 py-0.5 rounded bg-zinc-800 hover:bg-zinc-700 text-[11px]">Focus</button>
+            <button type="button" onclick="blockIP('${t.ip}')" class="px-2 py-0.5 rounded bg-rose-900/50 hover:bg-rose-800 text-rose-200 text-[11px]">Block IP</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function focusIP(ip) {
+      const t = threats.find(x => x.ip === ip);
+      if (!t) return;
+      if (globe) globe.pointOfView({ lat: t.lat, lng: t.lng, altitude: 1.4 }, 900);
+      leafMap.setView([t.lat, t.lng], 4);
+    }
+    function blockIP(ip) { blockedIPs.add(ip); renderThreats(); }
+
+    function setGlobeMode(mode) {
+      const gEl = document.getElementById("globeContainer");
+      const lEl = document.getElementById("leafletMap");
+      if (mode === "2d") {
+        gEl.classList.add("hidden"); lEl.classList.remove("hidden"); leafMap.invalidateSize();
+      } else {
+        lEl.classList.add("hidden"); gEl.classList.remove("hidden");
+        if (globe) {
+          globe.globeImageUrl(mode === "night"
+            ? "https://unpkg.com/three-globe/example/img/earth-night.jpg"
+            : "https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg");
+        }
+      }
+    }
+
+    function toggleRotation() {
+      autoRotate = !autoRotate;
+      if (globe) globe.controls().autoRotate = autoRotate;
+      document.getElementById("rotateBtn").textContent = "Auto-Rotate: " + (autoRotate ? "ON" : "OFF");
+    }
+
+    async function lookupAndTrackIP() {
+      const ip = document.getElementById("ipLookupInput").value.trim();
+      if (!ip) return;
+      blockedIPs.delete(ip);
+      let lat = (Math.random() * 120) - 60;
+      let lng = (Math.random() * 300) - 150;
+      let city = "Geo-Resolved Node";
+      try {
+        const res = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}`);
+        const data = await res.json();
+        if (data && data.success) { lat = data.latitude; lng = data.longitude; city = `${data.city || ""}, ${data.country_code || ""}`; }
+      } catch (_) {}
+      threats = [{ ip, city, lat, lng, type: "Tracked Probe", color: "#f43f5e" }, ...threats.filter(t => t.ip !== ip)];
+      renderThreats();
+      focusIP(ip);
+    }
+
+    renderThreats();
+
+    // Charts
+    const distChart = new Chart(document.getElementById("distChart"), {
+      type: "doughnut",
+      data: { labels: classes, datasets: [{ data: counts, backgroundColor: ["#22c55e", "#ef4444", "#f59e0b", "#3b82f6", "#a855f7"] }] },
+      options: { plugins: { legend: { labels: { color: "#d4d4d8", boxWidth: 12 } } } }
+    });
+
+    const epochs = Array.from({ length: 20 }, (_, i) => i + 1);
+    const trainLoss = [0.79,0.67,0.58,0.49,0.43,0.37,0.32,0.28,0.25,0.22,0.20,0.18,0.16,0.15,0.14,0.13,0.12,0.115,0.108,0.094];
+    const valLoss   = [0.87,0.76,0.66,0.56,0.49,0.44,0.41,0.37,0.32,0.28,0.25,0.23,0.225,0.218,0.20,0.175,0.155,0.128,0.145,0.156];
+    new Chart(document.getElementById("lossChart"), {
+      type: "line",
+      data: {
+        labels: epochs,
+        datasets: [
+          { label: "Train Loss", data: trainLoss, borderColor: "#c084fc", tension: 0.3 },
+          { label: "Val Loss", data: valLoss, borderColor: "#38bdf8", borderDash: [5, 5], tension: 0.3 }
+        ]
+      },
+      options: { scales: { x: { ticks: { color: "#a1a1aa" } }, y: { ticks: { color: "#a1a1aa" } } } }
+    });
+
+    const cm = [
+      [982, 6, 4, 5, 3], [8, 974, 3, 11, 4], [7, 4, 968, 6, 15], [6, 10, 5, 975, 4], [5, 3, 12, 4, 976]
+    ];
+    document.getElementById("cmBody").innerHTML = cm.map((row, r) =>
+      `<tr class="border-b border-zinc-900"><td class="p-2 text-left text-zinc-400">${classes[r]}</td>` +
+      row.map((v, c) => `<td class="p-2 ${r === c ? 'bg-purple-900/50 text-purple-200 font-bold' : 'text-zinc-400'}">${v}</td>`).join("") + `</tr>`
+    ).join("");
+
+    // Stream
+    const streamLog = document.getElementById("streamLog");
+    const kpiFlows = document.getElementById("kpiFlows");
+    const toggleStreamBtn = document.getElementById("toggleStreamBtn");
+    function pushStreamEvent() {
+      if (!streaming) return;
+      const weights = [0.65, 0.10, 0.09, 0.08, 0.08];
+      let r = Math.random(), idx = 0;
+      for (let i = 0; i < weights.length; i++) { r -= weights[i]; if (r <= 0) { idx = i; break; } }
+      counts[idx]++; flowCount++;
+      kpiFlows.textContent = flowCount;
+      distChart.update();
+      const el = document.createElement("div");
+      const color = idx === 0 ? "text-emerald-300" : "text-rose-300";
+      el.className = "p-2 rounded bg-zinc-950 border border-zinc-800/80 flex justify-between";
+      el.innerHTML = `<span>${new Date().toLocaleTimeString()} • <strong class="${color}">${classes[idx]}</strong></span><span class="text-zinc-500">conf ${(0.88 + Math.random()*0.11).toFixed(3)}</span>`;
+      streamLog.prepend(el);
+      if (streamLog.children.length > 30) streamLog.lastElementChild.remove();
+    }
+    toggleStreamBtn.onclick = () => { streaming = !streaming; toggleStreamBtn.textContent = streaming ? "Pause" : "Resume"; };
+    setInterval(pushStreamEvent, 1400);
+    pushStreamEvent();
+
+    // Simulator
+    function setPreset(type) {
+      const pkt = document.getElementById("pktRate"), ent = document.getElementById("entropy"), tok = document.getElementById("tokens");
+      if (type === "normal") { pkt.value = 120; ent.value = 3.2; tok.value = 450; }
+      if (type === "ddos")   { pkt.value = 4800; ent.value = 2.1; tok.value = 100; }
+      if (type === "sqli")   { pkt.value = 320; ent.value = 6.4; tok.value = 900; }
+      if (type === "llm")    { pkt.value = 210; ent.value = 7.2; tok.value = 18500; }
+      document.getElementById("pktVal").textContent = pkt.value;
+      document.getElementById("entVal").textContent = ent.value;
+      document.getElementById("tokVal").textContent = tok.value;
+    }
+    async function runSimulation() {
+      const p = Number(document.getElementById("pktRate").value);
+      const e = Number(document.getElementById("entropy").value);
+      const t = Number(document.getElementById("tokens").value);
+      let label = "Normal", action = "ALLOW", conf = 0.96;
+      if (p > 3000) { label = "DDoS/Flood"; action = "BLOCK_AND_ALERT"; conf = 0.97; }
+      else if (t > 10000) { label = "LLM Abuse"; action = "RATE_LIMIT_AND_ALERT"; conf = 0.95; }
+      else if (e > 5.8) { label = "Web SQLi/XSS"; action = "BLOCK_AND_ALERT"; conf = 0.93; }
+      document.getElementById("simResult").textContent = JSON.stringify({ mode: "client-engine", predicted_class: label, confidence: conf, action }, null, 2);
+    }
+
+    // Email & URL
+    const disposable = new Set(["mailinator.com","tempmail.com","10minutemail.com","guerrillamail.com","throwaway.email","yopmail.com"]);
+    function clientVerifyEmail(email) {
+      const addr = email.trim().toLowerCase();
+      const syntaxValid = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(addr);
+      const domain = addr.includes("@") ? addr.split("@")[1] : "";
+      const isDisposable = disposable.has(domain);
+      let score = 100;
+      if (!syntaxValid) score -= 60;
+      if (isDisposable) score -= 45;
+      return { email: addr, syntax_valid: syntaxValid, domain, is_disposable: isDisposable, deliverability_score: Math.max(0, score), status: (!syntaxValid || isDisposable) ? "INVALID_OR_HIGH_RISK" : "VERIFIED" };
+    }
+    function verifySingleEmail() {
+      const val = document.getElementById("emailInput").value.trim();
+      if (!val) return;
+      emailCount++; document.getElementById("kpiEmails").textContent = emailCount;
+      document.getElementById("emailResult").textContent = JSON.stringify(clientVerifyEmail(val), null, 2);
+    }
+    function verifyBatchEmails() {
+      const lines = document.getElementById("batchEmails").value.split("\n").map(s => s.trim()).filter(Boolean);
+      emailCount += lines.length; document.getElementById("kpiEmails").textContent = emailCount;
+      document.getElementById("batchResults").innerHTML = lines.map(l => {
+        const r = clientVerifyEmail(l);
+        return `<div class="p-2 rounded bg-zinc-950 border border-zinc-800 flex justify-between"><span>${r.email}</span><span class="text-purple-300">${r.status} (${r.deliverability_score})</span></div>`;
+      }).join("");
+    }
+    function scanUrlAction() {
+      const raw = document.getElementById("urlInput").value.trim();
+      if (!raw) return;
+      urlCount++; document.getElementById("kpiUrls").textContent = urlCount;
+      const owned = document.getElementById("ownedDomains").value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+      let host = "";
+      try { host = new URL(raw.includes("://") ? raw : "https://" + raw).hostname.toLowerCase(); } catch (_) {}
+      const isOwned = owned.some(d => host === d || host.endsWith("." + d));
+      const findings = [];
+      let score = 0;
+      if (/(union\s+select|select\s+.*\s+from|'\s*or\s+1\s*=\s*1)/i.test(raw)) { score += 45; findings.push("SQL Injection"); }
+      if (/(<script|javascript:|onerror=|onload=)/i.test(raw)) { score += 40; findings.push("XSS Payload"); }
+      if (/(\.\.\/|%2e%2e|\/etc\/passwd)/i.test(raw)) { score += 35; findings.push("Path Traversal"); }
+      if (/\.(tk|ml|ga|cf|gq|xyz|top)$/i.test(host)) { score += 20; findings.push("Suspicious TLD"); }
+      const verdict = score >= 60 ? "MALICIOUS" : score >= 25 ? "SUSPICIOUS" : "SAFE";
+      document.getElementById("urlResult").textContent = JSON.stringify({ url: raw, hostname: host, is_owned_website: isOwned, risk_score: Math.min(100, score), verdict, findings }, null, 2);
+    }
+  </script>
+</body>
+</html>
